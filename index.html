@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contact Us</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: sans-serif; background: #f4f4f4; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 2rem; }
+    .card { background: #fff; padding: 2rem; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); width: 100%; max-width: 480px; }
+    h2 { font-size: 22px; font-weight: 600; margin-bottom: 1.5rem; color: #111; }
+    label { display: block; font-size: 13px; color: #555; margin-bottom: 4px; }
+    input, textarea { width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; outline: none; transition: border 0.2s; margin-bottom: 1rem; }
+    input:focus, textarea:focus { border-color: #6366f1; }
+    textarea { height: 120px; resize: vertical; }
+    button { width: 100%; padding: 12px; background: #6366f1; color: #fff; border: none; border-radius: 8px; font-size: 15px; cursor: pointer; font-weight: 500; transition: background 0.2s; }
+    button:hover { background: #4f46e5; }
+    button:disabled { background: #a5b4fc; cursor: not-allowed; }
+    .msg { margin-top: 1rem; font-size: 13px; text-align: center; padding: 10px; border-radius: 8px; }
+    .success { background: #ecfdf5; color: #065f46; }
+    .error { background: #fef2f2; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Contact Us</h2>
+    <label for="name">Your name</label>
+    <input type="text" id="name" placeholder="John Doe" />
+
+    <label for="email">Email address</label>
+    <input type="email" id="email" placeholder="john@example.com" />
+
+    <label for="message">Message</label>
+    <textarea id="message" placeholder="Write your message here..."></textarea>
+
+    <button id="submitBtn" onclick="submitForm()">Send Message</button>
+    <div id="statusMsg"></div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://zxiagimyloriposcvlkx.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp4aWFnaW15bG9yaXBvc2N2bGt4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUxMDMyMTUsImV4cCI6MjA5MDY3OTIxNX0.E85QBsSlKTYIQ0jQVOEtDN19cTl_e1oSxPOrkjcU5U8';
+
+    const { createClient } = supabase;
+    const client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    async function submitForm() {
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const message = document.getElementById('message').value.trim();
+      const btn = document.getElementById('submitBtn');
+      const statusMsg = document.getElementById('statusMsg');
+
+      if (!name || !email || !message) {
+        statusMsg.className = 'msg error';
+        statusMsg.textContent = 'Please fill in all fields.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+
+      const { error } = await client.from('Contact').insert([{ name, email, message }]);
+
+      if (error) {
+        statusMsg.className = 'msg error';
+        statusMsg.textContent = 'Something went wrong: ' + error.message;
+      } else {
+        statusMsg.className = 'msg success';
+        statusMsg.textContent = 'Message sent successfully!';
+        document.getElementById('name').value = '';
+        document.getElementById('email').value = '';
+        document.getElementById('message').value = '';
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Send Message';
+    }
+  </script>
+</body>
+</html>
